@@ -200,8 +200,8 @@
           <!-- Chimes & Seconds Toggle checkboxes -->
           <div class="flex flex-col gap-2 mt-1 pt-1 border-t border-zinc-900">
             <label class="flex items-center justify-between cursor-pointer group text-xs text-zinc-400 font-medium">
-              <span class="group-hover:text-zinc-200 transition-all">Play Bell Audio Alerts</span>
-              <input type="checkbox" id="toggle-sound" checked class="sr-only peer">
+              <span class="group-hover:text-zinc-200 transition-all">Show Minus</span>
+              <input type="checkbox" id="toggle-minus" checked class="sr-only peer">
               <div class="relative w-8 h-4.5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-zinc-400 peer-checked:after:bg-black after:border-zinc-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-500"></div>
             </label>
 
@@ -220,6 +220,12 @@
             <label class="flex items-center justify-between cursor-pointer group text-xs text-zinc-400 font-medium">
               <span class="group-hover:text-zinc-200 transition-all">Display Seconds</span>
               <input type="checkbox" id="toggle-seconds" checked class="sr-only peer">
+              <div class="relative w-8 h-4.5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-zinc-400 peer-checked:after:bg-black after:border-zinc-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-500"></div>
+            </label>
+
+            <label class="flex items-center justify-between cursor-pointer group text-xs text-zinc-400 font-medium">
+              <span class="group-hover:text-zinc-200 transition-all">Show TIME UP</span>
+              <input type="checkbox" id="toggle-time-up" checked class="sr-only peer">
               <div class="relative w-8 h-4.5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-zinc-400 peer-checked:after:bg-black after:border-zinc-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-500"></div>
             </label>
           </div>
@@ -271,7 +277,11 @@
 
         <!-- THE MASSIVE DIGITAL TIMER -->
         <div id="countdown-display" class="font-digital clock-glow leading-none select-all relative select-none font-bold tabular-nums cursor-default select-none">
-          00:30:00
+          <span id="countdown-value">00:30:00</span>
+          <span id="countdown-overtime" class="hidden flex-col items-center leading-tight">
+            <span id="countdown-time-up">TIME UP</span>
+            <span id="countdown-minus"></span>
+          </span>
         </div>
 
         <div id="current-time-container" class="hidden mt-4 flex flex-col items-center justify-center">

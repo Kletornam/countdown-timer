@@ -17,6 +17,8 @@ let timerState = {
   isSecondsEnabled: true,
   isHourHidden: false,
   isCurrentTimeEnabled: false,
+  isMinusEnabled: true,
+  isTimeUpLabelEnabled: true,
   overtimeMode: false,
   playedAlertChime: false,     // Prevents repeating the threshold sound
   playedZeroChime: false,      // Prevents repeating the end sound
@@ -219,6 +221,10 @@ const elStatusBadge = document.getElementById('status-badge');
 const elStatusText = document.getElementById('status-text');
 const elDisplayLabel = document.getElementById('display-label');
 const elDisplay = document.getElementById('countdown-display');
+const elCountdownValue = document.getElementById('countdown-value');
+const elCountdownOvertime = document.getElementById('countdown-overtime');
+const elCountdownTimeUp = document.getElementById('countdown-time-up');
+const elCountdownMinus = document.getElementById('countdown-minus');
 const elCurrentTimeContainer = document.getElementById('current-time-container');
 const elCurrentTimeDisplay = document.getElementById('current-time-display');
 const elProgressBar = document.getElementById('dynamic-progress-bar');
@@ -244,10 +250,11 @@ const colorAlertLbl = document.getElementById('color-alert-lbl');
 const customColorsContainer = document.getElementById('custom-colors-container');
 const thresholdInput = document.getElementById('threshold-input');
 const thresholdVal = document.getElementById('threshold-val');
-const toggleSound = document.getElementById('toggle-sound');
+const toggleMinus = document.getElementById('toggle-minus');
 const toggleHours = document.getElementById('toggle-hours');
 const toggleCurrentTime = document.getElementById('toggle-current-time');
 const toggleSeconds = document.getElementById('toggle-seconds');
+const toggleTimeUp = document.getElementById('toggle-time-up');
 
 // Viewport buttons
 const btnToggleStage = document.getElementById('btn-toggle-stage');
@@ -514,9 +521,25 @@ function updateCurrentTimeDisplay() {
 
 function updateDisplay() {
   let formattedTime = "";
+  let overtimeTime = "";
 
   if (timerState.overtimeMode) {
-    formattedTime = "TIME UP";
+    if (timerState.isMinusEnabled) {
+      const overtimeSeconds = Math.abs(timerState.remainingSeconds);
+      const hrs = Math.floor(overtimeSeconds / 3600);
+      const mins = Math.floor((overtimeSeconds % 3600) / 60);
+      const secs = overtimeSeconds % 60;
+      const pad = (num) => String(num).padStart(2, '0');
+      const shouldHideHourPrefix = timerState.isHourHidden && hrs === 0;
+
+      overtimeTime = timerState.isSecondsEnabled
+        ? shouldHideHourPrefix
+          ? `-${pad(mins)}:${pad(secs)}`
+          : `-${pad(hrs)}:${pad(mins)}:${pad(secs)}`
+        : shouldHideHourPrefix
+          ? `-${pad(mins)}`
+          : `-${pad(hrs)}:${pad(mins)}`;
+    }
   } else {
     const absoluteSecs = Math.abs(timerState.remainingSeconds);
     const hrs = Math.floor(absoluteSecs / 3600);
@@ -539,7 +562,13 @@ function updateDisplay() {
     }
   }
 
-  elDisplay.innerText = formattedTime;
+  elCountdownValue.classList.toggle('hidden', timerState.overtimeMode);
+  elCountdownOvertime.classList.toggle('hidden', !timerState.overtimeMode);
+  elCountdownOvertime.classList.toggle('flex', timerState.overtimeMode);
+  elCountdownTimeUp.classList.toggle('hidden', !timerState.isTimeUpLabelEnabled);
+  elCountdownMinus.classList.toggle('hidden', !timerState.isMinusEnabled);
+  elCountdownValue.innerText = formattedTime;
+  elCountdownMinus.innerText = overtimeTime;
 
   // Status Badge Rendering
   if (timerState.overtimeMode) {
@@ -637,7 +666,12 @@ function fitClockText() {
   // Adjust sizing factors based on mode to leave beautiful spacing margins
   // In stage mode, the sidebar is hidden (display:none), giving us the full screen width.
   const widthFactor = stageModeActive ? 0.19 : 0.20;
-  const heightFactor = stageModeActive ? 0.45 : 0.30;
+  const isShowingOvertime = timerState.overtimeMode
+    && timerState.isMinusEnabled
+    && timerState.isTimeUpLabelEnabled;
+  const heightFactor = stageModeActive
+    ? isShowingOvertime ? 0.28 : 0.45
+    : isShowingOvertime ? 0.20 : 0.30;
   
   let fontSizeFromWidth = containerWidth * widthFactor;
   let fontSizeFromHeight = containerHeight * heightFactor;
@@ -661,6 +695,8 @@ function savePreferences() {
     isSecondsEnabled: timerState.isSecondsEnabled,
     isHourHidden: timerState.isHourHidden,
     isCurrentTimeEnabled: timerState.isCurrentTimeEnabled,
+    isMinusEnabled: timerState.isMinusEnabled,
+    isTimeUpLabelEnabled: timerState.isTimeUpLabelEnabled,
     initialDurationSeconds: timerState.initialDurationSeconds
   };
   localStorage.setItem('stagetimer_preferences', JSON.stringify(preferences));
@@ -694,6 +730,8 @@ function loadPreferences() {
     timerState.isSecondsEnabled = prefs.isSecondsEnabled !== undefined ? prefs.isSecondsEnabled : true;
     timerState.isHourHidden = prefs.isHourHidden !== undefined ? prefs.isHourHidden : false;
     timerState.isCurrentTimeEnabled = prefs.isCurrentTimeEnabled !== undefined ? prefs.isCurrentTimeEnabled : false;
+    timerState.isMinusEnabled = prefs.isMinusEnabled !== undefined ? prefs.isMinusEnabled : true;
+    timerState.isTimeUpLabelEnabled = prefs.isTimeUpLabelEnabled !== undefined ? prefs.isTimeUpLabelEnabled : true;
     
     if (prefs.initialDurationSeconds) {
       timerState.initialDurationSeconds = prefs.initialDurationSeconds;
@@ -710,10 +748,11 @@ function loadPreferences() {
     thresholdInput.value = Math.round(timerState.alertThreshold * 100);
     thresholdVal.innerText = `${Math.round(timerState.alertThreshold * 100)}%`;
     
-    toggleSound.checked = timerState.isSoundEnabled;
+    toggleMinus.checked = timerState.isMinusEnabled;
     toggleHours.checked = timerState.isHourHidden;
     toggleCurrentTime.checked = timerState.isCurrentTimeEnabled;
     toggleSeconds.checked = timerState.isSecondsEnabled;
+    toggleTimeUp.checked = timerState.isTimeUpLabelEnabled;
 
     // Apply custom view displays
     handleThemeSelection();
@@ -968,9 +1007,10 @@ thresholdInput.addEventListener('input', (e) => {
   updateDisplay();
 });
 
-toggleSound.addEventListener('change', (e) => {
-  timerState.isSoundEnabled = e.target.checked;
+toggleMinus.addEventListener('change', (e) => {
+  timerState.isMinusEnabled = e.target.checked;
   savePreferences();
+  updateDisplay();
 });
 
 toggleHours.addEventListener('change', (e) => {
@@ -987,6 +1027,12 @@ toggleCurrentTime.addEventListener('change', (e) => {
 
 toggleSeconds.addEventListener('change', (e) => {
   timerState.isSecondsEnabled = e.target.checked;
+  savePreferences();
+  updateDisplay();
+});
+
+toggleTimeUp.addEventListener('change', (e) => {
+  timerState.isTimeUpLabelEnabled = e.target.checked;
   savePreferences();
   updateDisplay();
 });
